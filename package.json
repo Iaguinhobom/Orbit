@@ -1,0 +1,33 @@
+{
+  "name": "orbit",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "ORBIT — Plataforma independente de inteligência e execução de engenharia de software.",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "dev": "concurrently -n api,web -c red,gray \"npm --workspace @orbit/api run dev\" \"npm --workspace @orbit/web run dev\"",
+    "dev:api": "npm --workspace @orbit/api run dev",
+    "dev:web": "npm --workspace @orbit/web run dev",
+    "build": "npm --workspace @orbit/shared run build && npm --workspace @orbit/api run build && npm --workspace @orbit/web run build",
+    "typecheck": "npm --workspace @orbit/shared run typecheck && npm --workspace @orbit/api run typecheck && npm --workspace @orbit/web run typecheck",
+    "lint": "eslint .",
+    "test": "npm --workspace @orbit/api run test && npm --workspace @orbit/web run test"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.22.0",
+    "concurrently": "^9.1.2",
+    "eslint": "^9.22.0",
+    "eslint-plugin-react-hooks": "^5.2.0",
+    "eslint-plugin-react-refresh": "^0.4.19",
+    "globals": "^16.0.0",
+    "typescript": "^5.8.2",
+    "typescript-eslint": "^8.26.1"
+  }
+}
