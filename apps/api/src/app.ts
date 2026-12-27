@@ -18,6 +18,9 @@ import {
   resolveEnvironment,
   type OrbitBindings,
 } from './config/env.js';
+import { CATALOG } from './catalog/data.js';
+import { buildCatalogUrl, runCatalogEndpoint } from './catalog/run.js';
+import { isOwnerRequest } from './lib/auth.js';
 import { evaluateIntegrations } from './lib/integrations.js';
 import { logEvent } from './lib/logger.js';
 import {
@@ -63,7 +66,7 @@ export function createOrbitApp(options: CreateAppOptions = {}) {
         return allowedOrigins.includes(origin) ? origin : '';
       },
       allowMethods: ['GET', 'POST', 'OPTIONS'],
-      allowHeaders: ['Content-Type', 'Accept'],
+      allowHeaders: ['Content-Type', 'Accept', 'X-Orbit-Password'],
       maxAge: 600,
     });
     return corsMiddleware(c, next);
@@ -71,7 +74,7 @@ export function createOrbitApp(options: CreateAppOptions = {}) {
 
   app.get('/api/health', (c) => {
     const env = readEnv(c.env);
-    const storageMode = env.DB ? 'd1' : state.storageMode;
+    const { storageMode } = state;
     const payload: HealthResponse = {
       status: 'ok',
       service: 'orbit-api',
@@ -86,12 +89,11 @@ export function createOrbitApp(options: CreateAppOptions = {}) {
   });
 
   app.get('/api/health/ready', (c) => {
-    const env = readEnv(c.env);
     const payload: ReadinessResponse = {
       ready: true,
       checks: {
         api: 'ok',
-        database: env.DB ? 'connected' : 'not-bound-memory-mode',
+        database: 'not-bound-memory-mode',
         emergencyPause: state.emergencyPause ? 'active' : 'inactive',
       },
       timestamp: new Date().toISOString(),
@@ -100,20 +102,18 @@ export function createOrbitApp(options: CreateAppOptions = {}) {
   });
 
   app.get('/api/integrations', (c) => {
-    const env = readEnv(c.env);
     const payload: IntegrationsResponse = {
-      items: evaluateIntegrations(env),
+      items: evaluateIntegrations(),
       timestamp: new Date().toISOString(),
     };
     return c.json(payload, 200);
   });
 
   app.get('/api/projects', (c) => {
-    const env = readEnv(c.env);
-    const integrations = evaluateIntegrations(env);
+    const integrations = evaluateIntegrations();
     const github = integrations.find((item) => item.id === 'github');
     const githubConnected = github?.state === 'connected';
-    const storageMode = env.DB ? 'd1' : state.storageMode;
+    const { storageMode } = state;
 
     const payload: ProjectsResponse = {
       items: [],
@@ -128,10 +128,9 @@ export function createOrbitApp(options: CreateAppOptions = {}) {
   });
 
   app.get('/api/audit', (c) => {
-    const env = readEnv(c.env);
     const payload: AuditResponse = {
       items: state.auditEvents,
-      storageMode: env.DB ? 'd1' : state.storageMode,
+      storageMode: state.storageMode,
       timestamp: new Date().toISOString(),
     };
     return c.json(payload, 200);
@@ -139,8 +138,8 @@ export function createOrbitApp(options: CreateAppOptions = {}) {
 
   app.get('/api/system/status', (c) => {
     const env = readEnv(c.env);
-    const storageMode = env.DB ? 'd1' : state.storageMode;
-    const integrations = evaluateIntegrations(env);
+    const { storageMode } = state;
+    const integrations = evaluateIntegrations();
 
     const payload: SystemStatusResponse = {
       service: 'orbit-api',
@@ -176,6 +175,43 @@ export function createOrbitApp(options: CreateAppOptions = {}) {
       timestamp: new Date().toISOString(),
     };
     return c.json(payload, 200);
+  });
+
+  // Ações exigem JSON (bloqueia formulários de outros sites) e identificação do dono.
+  app.use('/api/*', async (c, next) => {
+    if (c.req.method !== 'POST') return next();
+    const fail = (status: 401 | 415, code: string, message: string) =>
+      c.json({ error: { code, message }, timestamp: new Date().toISOString() }, status);
+    if (!c.req.header('content-type')?.toLowerCase().startsWith('application/json')) {
+      return fail(415, 'JSON_REQUIRED', 'Envie o corpo como application/json.');
+    }
+    const allowed = await isOwnerRequest(readEnv(c.env), c.req.url, c.req.header('x-orbit-password'));
+    if (!allowed) return fail(401, 'UNAUTHORIZED', 'Senha do ORBIT necessária.');
+    return next();
+  });
+
+  app.get('/api/catalog', (c) => c.json({ items: CATALOG }, 200));
+
+  app.post('/api/catalog/run', async (c) => {
+    const fail = (status: 400 | 404 | 409 | 502, code: string, message: string) =>
+      c.json({ error: { code, message }, timestamp: new Date().toISOString() }, status);
+    if (state.emergencyPause) return fail(409, 'PAUSED', 'Pausa de emergência ativa.');
+
+    const input = (await c.req.json().catch(() => null)) as {
+      id?: unknown;
+      params?: Record<string, unknown>;
+    } | null;
+    const endpoint = CATALOG.find((item) => item.id === input?.id);
+    if (!endpoint) return fail(404, 'UNKNOWN_ENDPOINT', 'API não encontrada no catálogo.');
+    if (endpoint.method !== 'GET') return fail(400, 'UNSUPPORTED', 'Somente APIs GET podem ser testadas.');
+
+    const built = buildCatalogUrl(endpoint, input?.params ?? {});
+    if ('error' in built) return fail(400, 'VALIDATION_ERROR', built.error);
+    try {
+      return c.json(await runCatalogEndpoint(built.url), 200);
+    } catch {
+      return fail(502, 'UPSTREAM_ERROR', 'A API externa não respondeu.');
+    }
   });
 
   app.post('/api/system/pause', async (c) => {

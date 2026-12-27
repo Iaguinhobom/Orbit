@@ -39,29 +39,28 @@ describe('ORBIT API (Fase 1)', () => {
     expect(body.checks.database).toBe('not-bound-memory-mode');
   });
 
-  it('não expõe valores secretos em GET /api/integrations', async () => {
-    const secretSample = 'super-secret-value-never-expose';
-    const app = createOrbitApp({
-      fallbackEnv: {
-        GEMINI_API_KEY: secretSample,
-      },
-    });
+  it('não expõe a senha em GET /api/integrations', async () => {
+    const app = createOrbitApp({ fallbackEnv: { ORBIT_PASSWORD: 'super-secret-value' } });
     const res = await app.request('/api/integrations');
-    const rawText = await res.text();
+    expect(await res.text()).not.toContain('super-secret-value');
+  });
 
-    expect(res.status).toBe(200);
-    expect(rawText).not.toContain(secretSample);
+  it('exige a senha para ações e somente leitura quando publicado sem senha', async () => {
+    const body = JSON.stringify({ paused: true });
+    const headers = { 'Content-Type': 'application/json' };
 
-    const body = JSON.parse(rawText) as IntegrationsResponse;
-    const gemini = body.items.find((item) => item.id === 'gemini');
-    const github = body.items.find((item) => item.id === 'github');
-    const obitotech = body.items.find((item) => item.id === 'obitotech');
+    const published = await createOrbitApp().request('https://orbit.example/api/system/pause', {
+      method: 'POST', headers, body,
+    });
+    expect(published.status).toBe(401);
 
-    expect(gemini?.state).toBe('configured');
-    expect(gemini?.configuredEnvVars).toContain('GEMINI_API_KEY');
-    expect(github?.state).toBe('disconnected');
-    expect(github?.stateLabel).toBe('não conectado');
-    expect(obitotech?.state).toBe('blocked');
+    const app = createOrbitApp({ fallbackEnv: { ORBIT_PASSWORD: 'abc' } });
+    const denied = await app.request('/api/system/pause', { method: 'POST', headers, body });
+    expect(denied.status).toBe(401);
+    const allowed = await app.request('/api/system/pause', {
+      method: 'POST', headers: { ...headers, 'X-Orbit-Password': 'abc' }, body,
+    });
+    expect(allowed.status).toBe(200);
   });
 
   it('retorna inventário vazio honesto em GET /api/projects sem GitHub conectado', async () => {
