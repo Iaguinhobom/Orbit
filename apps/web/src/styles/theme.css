@@ -73,3 +73,19 @@ body {
   white-space: pre-wrap; word-break: break-word;
   font: 12px var(--font-mono); background: var(--orbit-bg); border-radius: var(--radius-md);
 }
+
+/* Fluidez */
+.orbit-content > * { animation: orbit-in 260ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+@keyframes orbit-in { from { opacity: 0; transform: translateY(8px); } }
+.orbit-btn, .orbit-nav-item, .orbit-bottom-nav-item, .orbit-api-card {
+  transition: transform var(--ease-fast), border-color var(--ease-fast), background-color var(--ease-fast);
+  -webkit-tap-highlight-color: transparent;
+}
+.orbit-btn:active:not(:disabled), .orbit-api-card:active, .orbit-bottom-nav-item:active { transform: scale(0.97); }
+.orbit-skeleton { height: 104px; border-radius: var(--radius-lg); background: var(--orbit-surface); animation: orbit-pulse 1.2s ease-in-out infinite alternate; }
+@keyframes orbit-pulse { to { opacity: 0.45; } }
+.orbit-filters select { flex: 1 1 140px; min-width: 0; }
+@media (prefers-reduced-motion: reduce) {
+  .orbit-content > *, .orbit-skeleton { animation: none; }
+  .orbit-btn, .orbit-api-card { transition: none; }
+}

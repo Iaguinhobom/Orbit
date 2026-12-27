@@ -7,9 +7,11 @@ import { Panel } from '../components/Panel';
 import { fetchJson } from '../hooks/useOrbitData';
 
 const PAGE_SIZE = 30;
+// Evita baixar o catálogo de novo a cada visita à página.
+let catalogCache: CatalogEndpoint[] = [];
 
 export function ApiRegistryPage() {
-  const [items, setItems] = useState<CatalogEndpoint[]>([]);
+  const [items, setItems] = useState<CatalogEndpoint[]>(catalogCache);
   const [error, setError] = useState<string | null>(null);
   const [query, setQuery] = useState('');
   const [source, setSource] = useState('');
@@ -18,8 +20,9 @@ export function ApiRegistryPage() {
   const [selected, setSelected] = useState<CatalogEndpoint | null>(null);
 
   useEffect(() => {
+    if (catalogCache.length) return;
     fetchJson<CatalogResponse>('/api/catalog')
-      .then((data) => setItems(data.items))
+      .then((data) => { catalogCache = data.items; setItems(data.items); })
       .catch((err: Error) => setError(err.message));
   }, []);
 
@@ -69,7 +72,12 @@ export function ApiRegistryPage() {
 
       {error && <div className="orbit-error-box" role="alert">{error}</div>}
       {selected && <Runner key={selected.id} endpoint={selected} onClose={() => setSelected(null)} />}
-      {!error && filtered.length === 0 && (
+      {!error && items.length === 0 && (
+        <div className="orbit-card-grid" aria-label="Carregando APIs">
+          {[1, 2, 3, 4].map((n) => <div key={n} className="orbit-skeleton" />)}
+        </div>
+      )}
+      {items.length > 0 && filtered.length === 0 && (
         <EmptyState icon={<Search size={18} />} title="Nada encontrado" description="Tente outro termo." />
       )}
 

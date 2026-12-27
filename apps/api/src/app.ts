@@ -100,16 +100,16 @@ export function createOrbitApp(options: CreateAppOptions = {}) {
     return c.json(payload, 200);
   });
 
-  app.get('/api/integrations', (c) => {
+  app.get('/api/integrations', async (c) => {
     const payload: IntegrationsResponse = {
-      items: evaluateIntegrations(),
+      items: await evaluateIntegrations(),
       timestamp: new Date().toISOString(),
     };
     return c.json(payload, 200);
   });
 
-  app.get('/api/projects', (c) => {
-    const integrations = evaluateIntegrations();
+  app.get('/api/projects', async (c) => {
+    const integrations = await evaluateIntegrations();
     const github = integrations.find((item) => item.id === 'github');
     const githubConnected = github?.state === 'connected';
     const { storageMode } = state;
@@ -135,10 +135,10 @@ export function createOrbitApp(options: CreateAppOptions = {}) {
     return c.json(payload, 200);
   });
 
-  app.get('/api/system/status', (c) => {
+  app.get('/api/system/status', async (c) => {
     const env = readEnv(c.env);
     const { storageMode } = state;
-    const integrations = evaluateIntegrations();
+    const integrations = await evaluateIntegrations();
 
     const payload: SystemStatusResponse = {
       service: 'orbit-api',
