@@ -20,7 +20,12 @@ import {
 } from './config/env.js';
 import { CATALOG } from './catalog/data.js';
 import { buildCatalogUrl, runCatalogEndpoint } from './catalog/run.js';
-import { isOwnerRequest } from './lib/auth.js';
+import {
+  isGitHubConfigured,
+  listProjects,
+  readSession,
+  registerAuthRoutes,
+} from './lib/github.js';
 import { evaluateIntegrations } from './lib/integrations.js';
 import { logEvent } from './lib/logger.js';
 import {
@@ -66,11 +71,20 @@ export function createOrbitApp(options: CreateAppOptions = {}) {
         return allowedOrigins.includes(origin) ? origin : '';
       },
       allowMethods: ['GET', 'POST', 'OPTIONS'],
-      allowHeaders: ['Content-Type', 'Accept', 'X-Orbit-Password'],
+      allowHeaders: ['Content-Type', 'Accept'],
       maxAge: 600,
     });
     return corsMiddleware(c, next);
   });
+
+  registerAuthRoutes(app, readEnv);
+
+  const integrationsFor = async (loggedIn: boolean) =>
+    (await evaluateIntegrations()).map((item) =>
+      item.id === 'github' && loggedIn
+        ? { ...item, state: 'connected' as const, stateLabel: 'conectado' as const }
+        : item,
+    );
 
   app.get('/api/health', (c) => {
     const env = readEnv(c.env);
@@ -101,27 +115,32 @@ export function createOrbitApp(options: CreateAppOptions = {}) {
     return c.json(payload, 200);
   });
 
-  app.get('/api/integrations', (c) => {
+  app.get('/api/integrations', async (c) => {
+    const session = await readSession(c, readEnv(c.env));
     const payload: IntegrationsResponse = {
-      items: evaluateIntegrations(),
+      items: await integrationsFor(Boolean(session)),
       timestamp: new Date().toISOString(),
     };
     return c.json(payload, 200);
   });
 
-  app.get('/api/projects', (c) => {
-    const integrations = evaluateIntegrations();
-    const github = integrations.find((item) => item.id === 'github');
-    const githubConnected = github?.state === 'connected';
-    const { storageMode } = state;
-
+  app.get('/api/projects', async (c) => {
+    const session = await readSession(c, readEnv(c.env));
+    let items: ProjectsResponse['items'] = [];
+    let message = 'GitHub ainda não está conectado. Entre com GitHub para listar seus repositórios.';
+    if (session) {
+      try {
+        items = await listProjects(session.token);
+        message = 'Nenhum repositório liberado. Instale o GitHub App e escolha os repositórios.';
+      } catch {
+        message = 'Não foi possível consultar o GitHub agora.';
+      }
+    }
     const payload: ProjectsResponse = {
-      items: [],
-      storageMode,
-      githubConnected,
-      message: githubConnected
-        ? 'Nenhum repositório sincronizado ainda.'
-        : 'GitHub ainda não está conectado. Configure as variáveis de ambiente na Fase 2 para listar repositórios autorizados.',
+      items,
+      storageMode: state.storageMode,
+      githubConnected: Boolean(session),
+      message,
       timestamp: new Date().toISOString(),
     };
     return c.json(payload, 200);
@@ -136,10 +155,10 @@ export function createOrbitApp(options: CreateAppOptions = {}) {
     return c.json(payload, 200);
   });
 
-  app.get('/api/system/status', (c) => {
+  app.get('/api/system/status', async (c) => {
     const env = readEnv(c.env);
     const { storageMode } = state;
-    const integrations = evaluateIntegrations();
+    const integrations = await integrationsFor(Boolean(await readSession(c, env)));
 
     const payload: SystemStatusResponse = {
       service: 'orbit-api',
@@ -177,16 +196,14 @@ export function createOrbitApp(options: CreateAppOptions = {}) {
     return c.json(payload, 200);
   });
 
-  // Ações exigem JSON (bloqueia formulários de outros sites) e identificação do dono.
+  // Ações exigem JSON (bloqueia formulários de outros sites).
   app.use('/api/*', async (c, next) => {
     if (c.req.method !== 'POST') return next();
-    const fail = (status: 401 | 415, code: string, message: string) =>
+    const fail = (status: 415, code: string, message: string) =>
       c.json({ error: { code, message }, timestamp: new Date().toISOString() }, status);
     if (!c.req.header('content-type')?.toLowerCase().startsWith('application/json')) {
       return fail(415, 'JSON_REQUIRED', 'Envie o corpo como application/json.');
     }
-    const allowed = await isOwnerRequest(readEnv(c.env), c.req.url, c.req.header('x-orbit-password'));
-    if (!allowed) return fail(401, 'UNAUTHORIZED', 'Senha do ORBIT necessária.');
     return next();
   });
 
@@ -215,6 +232,12 @@ export function createOrbitApp(options: CreateAppOptions = {}) {
   });
 
   app.post('/api/system/pause', async (c) => {
+    // Com o login configurado, só o dono controla a pausa.
+    const env = readEnv(c.env);
+    if (isGitHubConfigured(env) && !(await readSession(c, env))) {
+      return c.json({ error: { code: 'UNAUTHORIZED', message: 'Entre com GitHub para usar a pausa.' },
+        timestamp: new Date().toISOString() }, 401);
+    }
     let body: unknown;
     try {
       body = await c.req.json();

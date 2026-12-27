@@ -1,6 +1,7 @@
 import { ExternalLink, Shield } from 'lucide-react';
 import type { OrbitDataState } from '../hooks/useOrbitData';
 import { Badge } from '../components/Badge';
+import { GitHubConnect } from '../components/GitHubConnect';
 import { Panel } from '../components/Panel';
 
 interface IntegrationsPageProps {
@@ -20,6 +21,7 @@ export function IntegrationsPage({ data }: IntegrationsPageProps) {
           </p>
         </div>
       </header>
+      <div><GitHubConnect /></div>
 
       <div className="orbit-card-grid">
         {items.map((item) => {
@@ -100,8 +102,7 @@ export function IntegrationsPage({ data }: IntegrationsPageProps) {
         <div style={{ display: 'flex', alignItems: 'flex-start', gap: '10px' }}>
           <Shield size={16} style={{ color: 'var(--orbit-accent)', flexShrink: 0, marginTop: '2px' }} />
           <p style={{ fontSize: '12px', color: 'var(--orbit-text-secondary)' }}>
-            Nenhuma chave é necessária. No site publicado, defina apenas{' '}
-            <code className="orbit-code-chip">ORBIT_PASSWORD</code> para liberar as ações.
+            Nenhuma chave é necessária para usar os catálogos.
           </p>
         </div>
       </Panel>

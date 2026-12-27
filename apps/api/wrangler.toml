@@ -2,7 +2,7 @@
 # NÃO adicione account_id privado, tokens ou segredos neste arquivo.
 # Em staging/produção, use: wrangler secret put <NOME_DA_VARIAVEL>
 
-name = "orbit-api"
+name = "orbit"
 main = "src/index.ts"
 compatibility_date = "2026-12-01"
 compatibility_flags = ["nodejs_compat"]
@@ -12,8 +12,6 @@ compatibility_flags = ["nodejs_compat"]
 directory = "../web/dist"
 not_found_handling = "single-page-application"
 run_worker_first = ["/api/*"]
-
-# Para liberar ações no site publicado: npx wrangler secret put ORBIT_PASSWORD
 
 # Descomente na Fase 2 após criar o banco D1:
 # [[d1_databases]]

@@ -1,6 +1,9 @@
 export interface OrbitBindings {
-  /** Única variável a configurar, e só em publicação: libera as ações do dono. */
-  ORBIT_PASSWORD?: string;
+  /** Login com GitHub App (os dois juntos ativam o login). */
+  GITHUB_CLIENT_ID?: string;
+  GITHUB_CLIENT_SECRET?: string;
+  /** Conta autorizada a entrar. */
+  ORBIT_OWNER?: string;
   /** Opcionais: os padrões abaixo atendem o uso normal. */
   ORBIT_ENV?: string;
   ORBIT_ALLOWED_ORIGINS?: string;
@@ -33,7 +36,9 @@ export function resolveAllowedOrigins(env: OrbitBindings): string[] {
 
 export function getEnvFromProcess(): OrbitBindings {
   return {
-    ORBIT_PASSWORD: process.env.ORBIT_PASSWORD,
+    GITHUB_CLIENT_ID: process.env.GITHUB_CLIENT_ID,
+    GITHUB_CLIENT_SECRET: process.env.GITHUB_CLIENT_SECRET,
+    ORBIT_OWNER: process.env.ORBIT_OWNER,
     ORBIT_ENV: process.env.ORBIT_ENV,
     ORBIT_ALLOWED_ORIGINS: process.env.ORBIT_ALLOWED_ORIGINS,
   };
