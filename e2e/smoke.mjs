@@ -1,3 +1,4 @@
+/* global document, window, console, process */
 // Abre cada tela no celular e no desktop e falha em erro de JavaScript ou rolagem lateral.
 import { mkdirSync } from 'node:fs';
 import { chromium } from 'playwright';
