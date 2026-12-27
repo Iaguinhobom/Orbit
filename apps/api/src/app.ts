@@ -20,6 +20,12 @@ import {
 } from './config/env.js';
 import { CATALOG } from './catalog/data.js';
 import { buildCatalogUrl, runCatalogEndpoint } from './catalog/run.js';
+import {
+  isGitHubConfigured,
+  listProjects,
+  readSession,
+  registerAuthRoutes,
+} from './lib/github.js';
 import { evaluateIntegrations } from './lib/integrations.js';
 import { logEvent } from './lib/logger.js';
 import {
@@ -71,6 +77,15 @@ export function createOrbitApp(options: CreateAppOptions = {}) {
     return corsMiddleware(c, next);
   });
 
+  registerAuthRoutes(app, readEnv);
+
+  const integrationsFor = async (loggedIn: boolean) =>
+    (await evaluateIntegrations()).map((item) =>
+      item.id === 'github' && loggedIn
+        ? { ...item, state: 'connected' as const, stateLabel: 'conectado' as const }
+        : item,
+    );
+
   app.get('/api/health', (c) => {
     const env = readEnv(c.env);
     const { storageMode } = state;
@@ -101,26 +116,31 @@ export function createOrbitApp(options: CreateAppOptions = {}) {
   });
 
   app.get('/api/integrations', async (c) => {
+    const session = await readSession(c, readEnv(c.env));
     const payload: IntegrationsResponse = {
-      items: await evaluateIntegrations(),
+      items: await integrationsFor(Boolean(session)),
       timestamp: new Date().toISOString(),
     };
     return c.json(payload, 200);
   });
 
   app.get('/api/projects', async (c) => {
-    const integrations = await evaluateIntegrations();
-    const github = integrations.find((item) => item.id === 'github');
-    const githubConnected = github?.state === 'connected';
-    const { storageMode } = state;
-
+    const session = await readSession(c, readEnv(c.env));
+    let items: ProjectsResponse['items'] = [];
+    let message = 'GitHub ainda não está conectado. Entre com GitHub para listar seus repositórios.';
+    if (session) {
+      try {
+        items = await listProjects(session.token);
+        message = 'Nenhum repositório liberado. Instale o GitHub App e escolha os repositórios.';
+      } catch {
+        message = 'Não foi possível consultar o GitHub agora.';
+      }
+    }
     const payload: ProjectsResponse = {
-      items: [],
-      storageMode,
-      githubConnected,
-      message: githubConnected
-        ? 'Nenhum repositório sincronizado ainda.'
-        : 'GitHub ainda não está conectado. Configure as variáveis de ambiente na Fase 2 para listar repositórios autorizados.',
+      items,
+      storageMode: state.storageMode,
+      githubConnected: Boolean(session),
+      message,
       timestamp: new Date().toISOString(),
     };
     return c.json(payload, 200);
@@ -138,7 +158,7 @@ export function createOrbitApp(options: CreateAppOptions = {}) {
   app.get('/api/system/status', async (c) => {
     const env = readEnv(c.env);
     const { storageMode } = state;
-    const integrations = await evaluateIntegrations();
+    const integrations = await integrationsFor(Boolean(await readSession(c, env)));
 
     const payload: SystemStatusResponse = {
       service: 'orbit-api',
@@ -212,6 +232,12 @@ export function createOrbitApp(options: CreateAppOptions = {}) {
   });
 
   app.post('/api/system/pause', async (c) => {
+    // Com o login configurado, só o dono controla a pausa.
+    const env = readEnv(c.env);
+    if (isGitHubConfigured(env) && !(await readSession(c, env))) {
+      return c.json({ error: { code: 'UNAUTHORIZED', message: 'Entre com GitHub para usar a pausa.' },
+        timestamp: new Date().toISOString() }, 401);
+    }
     let body: unknown;
     try {
       body = await c.req.json();

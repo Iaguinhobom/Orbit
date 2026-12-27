@@ -1,6 +1,7 @@
 import { ExternalLink, Shield } from 'lucide-react';
 import type { OrbitDataState } from '../hooks/useOrbitData';
 import { Badge } from '../components/Badge';
+import { GitHubConnect } from '../components/GitHubConnect';
 import { Panel } from '../components/Panel';
 
 interface IntegrationsPageProps {
@@ -20,6 +21,7 @@ export function IntegrationsPage({ data }: IntegrationsPageProps) {
           </p>
         </div>
       </header>
+      <div><GitHubConnect /></div>
 
       <div className="orbit-card-grid">
         {items.map((item) => {

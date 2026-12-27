@@ -3,6 +3,7 @@ import { NAV_ITEMS, type NavItem } from '@orbit/shared';
 import type { OrbitDataState } from '../hooks/useOrbitData';
 import { Badge } from '../components/Badge';
 import { EmptyState } from '../components/EmptyState';
+import { GitHubConnect } from '../components/GitHubConnect';
 import { Panel } from '../components/Panel';
 
 interface ProjectsPageProps {
@@ -25,6 +26,7 @@ export function ProjectsPage({ data, onNavigate }: ProjectsPageProps) {
           </p>
         </div>
         <div className="orbit-page-actions">
+          <GitHubConnect />
           <Badge tone={projects?.githubConnected ? 'ok' : 'neutral'}>
             {projects?.githubConnected ? 'GitHub conectado' : 'GitHub não conectado'}
           </Badge>

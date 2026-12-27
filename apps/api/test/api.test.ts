@@ -3,7 +3,6 @@ import type {
   AuditResponse,
   EmergencyPauseResponse,
   HealthResponse,
-  IntegrationsResponse,
   ProjectsResponse,
   ReadinessResponse,
   SystemStatusResponse,

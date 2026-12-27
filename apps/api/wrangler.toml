@@ -2,7 +2,7 @@
 # NÃO adicione account_id privado, tokens ou segredos neste arquivo.
 # Em staging/produção, use: wrangler secret put <NOME_DA_VARIAVEL>
 
-name = "orbit-api"
+name = "orbit"
 main = "src/index.ts"
 compatibility_date = "2026-12-01"
 compatibility_flags = ["nodejs_compat"]
