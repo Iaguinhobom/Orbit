@@ -8,8 +8,6 @@ import type {
   SystemStatusResponse,
 } from '@orbit/shared';
 
-let ownerPassword: string | null = null;
-
 export interface OrbitDataState {
   loading: boolean;
   refreshing: boolean;
@@ -25,22 +23,14 @@ export interface OrbitDataState {
 }
 
 export async function fetchJson<T>(url: string, init?: RequestInit): Promise<T> {
-  const send = (password: string | null) => fetch(url, {
+  const response = await fetch(url, {
     ...init,
     headers: {
       Accept: 'application/json',
       ...(init?.body ? { 'Content-Type': 'application/json' } : {}),
-      ...(password ? { 'X-Orbit-Password': password } : {}),
       ...(init?.headers ?? {}),
     },
   });
-
-  // A senha fica só na memória desta aba.
-  let response = await send(ownerPassword);
-  if (response.status === 401) {
-    ownerPassword = window.prompt('Senha do ORBIT');
-    if (ownerPassword) response = await send(ownerPassword);
-  }
 
   if (!response.ok) {
     const failure = (await response.json().catch(() => null)) as { error?: { message?: string } } | null;

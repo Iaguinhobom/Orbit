@@ -100,8 +100,7 @@ export function IntegrationsPage({ data }: IntegrationsPageProps) {
         <div style={{ display: 'flex', alignItems: 'flex-start', gap: '10px' }}>
           <Shield size={16} style={{ color: 'var(--orbit-accent)', flexShrink: 0, marginTop: '2px' }} />
           <p style={{ fontSize: '12px', color: 'var(--orbit-text-secondary)' }}>
-            Nenhuma chave é necessária. No site publicado, defina apenas{' '}
-            <code className="orbit-code-chip">ORBIT_PASSWORD</code> para liberar as ações.
+            Nenhuma chave é necessária para usar os catálogos.
           </p>
         </div>
       </Panel>

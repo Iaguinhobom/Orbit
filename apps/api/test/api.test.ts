@@ -39,28 +39,11 @@ describe('ORBIT API (Fase 1)', () => {
     expect(body.checks.database).toBe('not-bound-memory-mode');
   });
 
-  it('não expõe a senha em GET /api/integrations', async () => {
-    const app = createOrbitApp({ fallbackEnv: { ORBIT_PASSWORD: 'super-secret-value' } });
-    const res = await app.request('/api/integrations');
-    expect(await res.text()).not.toContain('super-secret-value');
-  });
-
-  it('exige a senha para ações e somente leitura quando publicado sem senha', async () => {
-    const body = JSON.stringify({ paused: true });
-    const headers = { 'Content-Type': 'application/json' };
-
-    const published = await createOrbitApp().request('https://orbit.example/api/system/pause', {
-      method: 'POST', headers, body,
+  it('recusa POST que não seja JSON', async () => {
+    const res = await createOrbitApp().request('/api/system/pause', {
+      method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: '{"paused":true}',
     });
-    expect(published.status).toBe(401);
-
-    const app = createOrbitApp({ fallbackEnv: { ORBIT_PASSWORD: 'abc' } });
-    const denied = await app.request('/api/system/pause', { method: 'POST', headers, body });
-    expect(denied.status).toBe(401);
-    const allowed = await app.request('/api/system/pause', {
-      method: 'POST', headers: { ...headers, 'X-Orbit-Password': 'abc' }, body,
-    });
-    expect(allowed.status).toBe(200);
+    expect(res.status).toBe(415);
   });
 
   it('retorna inventário vazio honesto em GET /api/projects sem GitHub conectado', async () => {

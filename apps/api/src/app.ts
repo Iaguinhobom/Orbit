@@ -20,7 +20,6 @@ import {
 } from './config/env.js';
 import { CATALOG } from './catalog/data.js';
 import { buildCatalogUrl, runCatalogEndpoint } from './catalog/run.js';
-import { isOwnerRequest } from './lib/auth.js';
 import { evaluateIntegrations } from './lib/integrations.js';
 import { logEvent } from './lib/logger.js';
 import {
@@ -66,7 +65,7 @@ export function createOrbitApp(options: CreateAppOptions = {}) {
         return allowedOrigins.includes(origin) ? origin : '';
       },
       allowMethods: ['GET', 'POST', 'OPTIONS'],
-      allowHeaders: ['Content-Type', 'Accept', 'X-Orbit-Password'],
+      allowHeaders: ['Content-Type', 'Accept'],
       maxAge: 600,
     });
     return corsMiddleware(c, next);
@@ -177,16 +176,14 @@ export function createOrbitApp(options: CreateAppOptions = {}) {
     return c.json(payload, 200);
   });
 
-  // Ações exigem JSON (bloqueia formulários de outros sites) e identificação do dono.
+  // Ações exigem JSON (bloqueia formulários de outros sites).
   app.use('/api/*', async (c, next) => {
     if (c.req.method !== 'POST') return next();
-    const fail = (status: 401 | 415, code: string, message: string) =>
+    const fail = (status: 415, code: string, message: string) =>
       c.json({ error: { code, message }, timestamp: new Date().toISOString() }, status);
     if (!c.req.header('content-type')?.toLowerCase().startsWith('application/json')) {
       return fail(415, 'JSON_REQUIRED', 'Envie o corpo como application/json.');
     }
-    const allowed = await isOwnerRequest(readEnv(c.env), c.req.url, c.req.header('x-orbit-password'));
-    if (!allowed) return fail(401, 'UNAUTHORIZED', 'Senha do ORBIT necessária.');
     return next();
   });
 

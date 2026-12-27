@@ -1,6 +1,4 @@
 export interface OrbitBindings {
-  /** Única variável a configurar, e só em publicação: libera as ações do dono. */
-  ORBIT_PASSWORD?: string;
   /** Opcionais: os padrões abaixo atendem o uso normal. */
   ORBIT_ENV?: string;
   ORBIT_ALLOWED_ORIGINS?: string;
@@ -33,7 +31,6 @@ export function resolveAllowedOrigins(env: OrbitBindings): string[] {
 
 export function getEnvFromProcess(): OrbitBindings {
   return {
-    ORBIT_PASSWORD: process.env.ORBIT_PASSWORD,
     ORBIT_ENV: process.env.ORBIT_ENV,
     ORBIT_ALLOWED_ORIGINS: process.env.ORBIT_ALLOWED_ORIGINS,
   };

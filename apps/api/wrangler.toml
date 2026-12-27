@@ -13,8 +13,6 @@ directory = "../web/dist"
 not_found_handling = "single-page-application"
 run_worker_first = ["/api/*"]
 
-# Para liberar ações no site publicado: npx wrangler secret put ORBIT_PASSWORD
-
 # Descomente na Fase 2 após criar o banco D1:
 # [[d1_databases]]
 # binding = "DB"
