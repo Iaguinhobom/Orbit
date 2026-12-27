@@ -35,7 +35,7 @@ export function CommandCenterPage({ data }: CommandCenterPageProps) {
 
     const reason = isPaused
       ? 'Pausa de emergência ativa: nenhuma execução de agente pode iniciar.'
-      : 'O orquestrador de IA (Fase 4) ainda não está conectado. Configure GEMINI_API_KEY no backend quando avançarmos para a Fase 4.';
+      : 'O orquestrador de IA (Fase 4) ainda não está conectado. Ele ainda precisa ser implementado.';
 
     setPreview({
       command: trimmed,

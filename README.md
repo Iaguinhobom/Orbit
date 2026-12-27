@@ -78,8 +78,9 @@ npm run test        # Executa suites de teste Vitest da API e do frontend
 ## Limitações Atuais (Transparência)
 
 - Persistência local em **memória** (`storageMode: "memory-dev"`). O esquema completo de 19 tabelas para Cloudflare D1 está pronto em [`apps/api/migrations/0001_initial_schema.sql`](apps/api/migrations/0001_initial_schema.sql), mas nenhum banco D1 remoto foi provisionado ainda.
+- **Variáveis:** nenhuma para rodar localmente; publicado, só `ORBIT_PASSWORD` para liberar ações.
+- **API Registry:** catálogo ObitoTech + OmegaTech (cópia do LOID_AI, sem conteúdo adulto ou de stalker).
 - **GitHub**, **Gemini / Google AI Studio**, **Cloudflare** e **ExecutionBroker** estão documentados e aparecem honestamente como `não conectado`.
-- **ObitoTech API Registry (`https://obitotechapis.devs.surf/`):** a leitura automatizada não esteve acessível em 2026-12-21; nenhum endpoint foi inventado. A auditoria completa pertence à Fase 6.
 
 ## Documentação
 

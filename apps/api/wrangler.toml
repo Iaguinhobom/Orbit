@@ -7,10 +7,13 @@ main = "src/index.ts"
 compatibility_date = "2026-12-01"
 compatibility_flags = ["nodejs_compat"]
 
-[vars]
-ORBIT_ENV = "development"
-ORBIT_ALLOWED_ORIGINS = "http://127.0.0.1:5173,http://localhost:5173"
-ORBIT_EXECUTION_DRIVER = "disabled"
+# O mesmo Worker entrega o site e a API.
+[assets]
+directory = "../web/dist"
+not_found_handling = "single-page-application"
+run_worker_first = ["/api/*"]
+
+# Para liberar ações no site publicado: npx wrangler secret put ORBIT_PASSWORD
 
 # Descomente na Fase 2 após criar o banco D1:
 # [[d1_databases]]

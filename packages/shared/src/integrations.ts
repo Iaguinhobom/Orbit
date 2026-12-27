@@ -2,6 +2,7 @@ export type IntegrationId =
   | 'github'
   | 'gemini'
   | 'obitotech'
+  | 'omegatech'
   | 'cloudflare'
   | 'execution-broker';
 
@@ -25,8 +26,8 @@ export const INTEGRATION_DESCRIPTORS: readonly IntegrationDescriptor[] = [
     name: 'GitHub',
     category: 'scm',
     description: 'Conexão oficial via GitHub App ou OAuth com escopo mínimo para inventário, branches e PRs.',
-    requiredEnvVars: ['GITHUB_CLIENT_ID', 'GITHUB_CLIENT_SECRET'],
-    optionalEnvVars: ['GITHUB_APP_ID', 'GITHUB_WEBHOOK_SECRET'],
+    requiredEnvVars: [],
+    optionalEnvVars: [],
     docsUrl: 'https://docs.github.com/en/rest',
     targetPhase: 'Fase 2',
   },
@@ -35,29 +36,37 @@ export const INTEGRATION_DESCRIPTORS: readonly IntegrationDescriptor[] = [
     name: 'Gemini / Google AI Studio',
     category: 'ai-model',
     description: 'Provedor primário do ModelProviderRegistry com identificador de modelo configurável.',
-    requiredEnvVars: ['GEMINI_API_KEY'],
-    optionalEnvVars: ['GEMINI_MODEL'],
+    requiredEnvVars: [],
+    optionalEnvVars: [],
     docsUrl: 'https://aistudio.google.com/docs',
     targetPhase: 'Fase 4',
   },
   {
     id: 'obitotech',
-    name: 'ObitoTech API Registry',
+    name: 'ObitoTech APIs',
     category: 'api-catalog',
-    description: 'Catálogo externo de APIs auxiliares sujeito a auditoria documental completa antes da ativação.',
-    requiredEnvVars: ['OBITOTECH_BASE_URL', 'OBITOTECH_API_KEY'],
+    description: 'Catálogo de APIs públicas disponível no API Registry, sem chave.',
+    requiredEnvVars: [],
     optionalEnvVars: [],
     docsUrl: 'https://obitotechapis.devs.surf/',
-    targetPhase: 'Fase 6',
-    notes:
-      'Acesso automatizado à documentação retornou indisponível em 2026-12-21. Nenhum endpoint foi inventado.',
+    targetPhase: 'Disponível',
+  },
+  {
+    id: 'omegatech',
+    name: 'OmegaTech APIs',
+    category: 'api-catalog',
+    description: 'Catálogo de APIs públicas disponível no API Registry, sem chave.',
+    requiredEnvVars: [],
+    optionalEnvVars: [],
+    docsUrl: 'https://api.omegatech.app/api.html',
+    targetPhase: 'Disponível',
   },
   {
     id: 'cloudflare',
     name: 'Cloudflare Platform',
     category: 'infrastructure',
     description: 'Workers, D1, R2, Queues e Workflows para execução edge e persistência escalável.',
-    requiredEnvVars: ['CLOUDFLARE_ACCOUNT_ID', 'CLOUDFLARE_API_TOKEN'],
+    requiredEnvVars: [],
     optionalEnvVars: [],
     docsUrl: 'https://developers.cloudflare.com/',
     targetPhase: 'Fase 2 / Fase 8',
@@ -68,7 +77,7 @@ export const INTEGRATION_DESCRIPTORS: readonly IntegrationDescriptor[] = [
     name: 'ExecutionBroker',
     category: 'sandbox',
     description: 'Camada de isolamento para executar código e testes fora do Worker principal.',
-    requiredEnvVars: ['ORBIT_EXECUTION_DRIVER'],
+    requiredEnvVars: [],
     optionalEnvVars: [],
     docsUrl: 'https://docs.github.com/en/actions',
     targetPhase: 'Fase 5',

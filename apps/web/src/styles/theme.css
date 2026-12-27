@@ -1,0 +1,75 @@
+/* Camada visual ORBIT: céu profundo com anéis de órbita e destaque coral. */
+:root {
+  --orbit-bg: hsl(232 32% 6%);
+  --orbit-bg-elevated: hsl(232 28% 9%);
+  --orbit-surface: hsl(231 26% 11%);
+  --orbit-surface-solid: hsl(231 26% 11%);
+  --orbit-surface-hover: hsl(231 24% 15%);
+  --orbit-glass-bg: hsla(232 30% 9% / 0.82);
+  --orbit-glass-border: hsla(225 60% 80% / 0.11);
+  --orbit-glass-border-strong: hsla(225 60% 80% / 0.22);
+  --orbit-text-secondary: hsl(226 20% 74%);
+  --orbit-text-muted: hsl(226 14% 58%);
+  --orbit-accent: hsl(9 88% 62%);
+  --orbit-accent-hover: hsl(9 92% 68%);
+  --orbit-accent-soft: hsla(9 88% 62% / 0.16);
+  --orbit-accent-subtle: hsla(9 88% 62% / 0.08);
+  --radius-md: 14px;
+  --radius-lg: 20px;
+}
+
+body {
+  background:
+    repeating-radial-gradient(circle at 100% 0, transparent 0 119px, hsla(225 70% 75% / 0.06) 120px 121px),
+    radial-gradient(900px 520px at 100% 0, hsla(248 70% 45% / 0.22), transparent 70%),
+    var(--orbit-bg);
+  background-attachment: fixed;
+}
+
+.orbit-page-header h1 { font-size: clamp(26px, 5vw, 36px); letter-spacing: -0.03em; }
+.orbit-panel { border-radius: var(--radius-lg); }
+.orbit-nav-item[data-active='true'] { box-shadow: inset 3px 0 0 var(--orbit-accent); }
+
+.orbit-filters { display: flex; flex-wrap: wrap; gap: 10px; }
+.orbit-search { display: flex; flex: 1 1 240px; align-items: center; gap: 8px; }
+.orbit-filters select, .orbit-search, .orbit-runner input, .orbit-runner select {
+  min-height: 44px;
+  padding: 0 12px;
+  color: var(--orbit-text);
+  background: var(--orbit-bg-elevated);
+  border: 1px solid var(--orbit-glass-border-strong);
+  border-radius: var(--radius-md);
+  font: inherit;
+  font-size: 16px;
+}
+.orbit-search input { flex: 1; min-width: 0; color: inherit; background: none; border: 0; outline: 0; font: inherit; }
+.orbit-search:focus-within { border-color: var(--orbit-accent); }
+
+.orbit-api-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 16px;
+  text-align: left;
+  color: var(--orbit-text);
+  background: var(--orbit-surface);
+  border: 1px solid var(--orbit-glass-border);
+  border-radius: var(--radius-lg);
+  cursor: pointer;
+  font: inherit;
+}
+.orbit-api-card:hover, .orbit-api-card:focus-visible { border-color: var(--orbit-accent); background: var(--orbit-surface-hover); }
+.orbit-api-card strong { font-size: 16px; }
+.orbit-api-card > span:last-child {
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  font-size: 13px; color: var(--orbit-text-secondary);
+}
+.orbit-api-card-meta { font: 11px var(--font-mono); color: var(--orbit-accent); }
+
+.orbit-runner { display: flex; flex-direction: column; gap: 10px; }
+.orbit-runner label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; }
+.orbit-output {
+  max-height: 360px; overflow: auto; padding: 12px;
+  white-space: pre-wrap; word-break: break-word;
+  font: 12px var(--font-mono); background: var(--orbit-bg); border-radius: var(--radius-md);
+}

@@ -16,8 +16,7 @@ export function IntegrationsPage({ data }: IntegrationsPageProps) {
         <div>
           <h1>Integrations</h1>
           <p>
-            Diagnóstico real de conectores baseado apenas na presença booleana das variáveis de
-            ambiente no backend. Nenhum segredo é exibido no navegador.
+            Estado real dos conectores. Nenhum segredo é exibido no navegador.
           </p>
         </div>
       </header>
@@ -101,10 +100,8 @@ export function IntegrationsPage({ data }: IntegrationsPageProps) {
         <div style={{ display: 'flex', alignItems: 'flex-start', gap: '10px' }}>
           <Shield size={16} style={{ color: 'var(--orbit-accent)', flexShrink: 0, marginTop: '2px' }} />
           <p style={{ fontSize: '12px', color: 'var(--orbit-text-secondary)' }}>
-            Configure variáveis localmente usando <code className="orbit-code-chip">.env</code> (ignorado
-            pelo Git) a partir de <code className="orbit-code-chip">.env.example</code>. Em produção na
-            Cloudflare, utilize exclusivamente <code className="orbit-code-chip">wrangler secret put</code>.
-            Nunca cole chaves em chats de IA.
+            Nenhuma chave é necessária. No site publicado, defina apenas{' '}
+            <code className="orbit-code-chip">ORBIT_PASSWORD</code> para liberar as ações.
           </p>
         </div>
       </Panel>
